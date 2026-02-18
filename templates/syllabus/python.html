@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Syllabus — Python Full-Stack Developer{% endblock %}
+{% block primary_color %}#3776AB{% endblock %}
+{% block accent_color %}#FFD43B{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <span class="hero-icon">{{ syllabus.icon }}</span>
+    <h1>Python Full-Stack Developer</h1>
+    <p class="hero-subtitle">{{ syllabus.description }}</p>
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value">{{ syllabus.courses|length }}</div>
+            <div class="stat-label">Courses</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">20</div>
+            <div class="stat-label">Weeks</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">120</div>
+            <div class="stat-label">Lessons</div>
+        </div>
+    </div>
+</section>
+
+<div class="course-tabs">
+    {% for course in syllabus.courses %}
+    <div class="course-tab {% if forloop.first %}active{% endif %}" data-course="{{ course.id }}">
+        {{ course.title }}
+    </div>
+    {% endfor %}
+</div>
+
+<div class="container">
+    {% for course in syllabus.courses %}
+    <div class="course-section {% if forloop.first %}active{% endif %}" id="course-{{ course.id }}">
+
+        <div class="course-header">
+            <div class="course-header-dot" style="background: {{ course.color }};"></div>
+            <div class="course-header-info">
+                <div class="course-header-title">{{ course.title }}</div>
+                <div class="course-header-meta">{{ course.duration }} &middot; {{ course.format }}</div>
+            </div>
+        </div>
+
+        {% for week in course.weeks %}
+        <div class="week">
+            <div class="week-title">Week {{ week.number }} &mdash; {{ week.title }}</div>
+
+            {% for day in week.days %}
+            <div class="day {% if day.topics %}{% else %}no-topics{% endif %}">
+                <div class="day-header" onclick="this.parentElement.classList.toggle('open')">
+                    <div class="day-num {% if 'Exam' in day.title or 'exam' in day.title %}exam{% endif %}">{{ day.day }}</div>
+                    <div class="day-title">{{ day.title }}</div>
+                    {% if day.topics %}
+                    <div class="day-count">{{ day.topics|length }} topics</div>
+                    <div class="day-arrow">&#9654;</div>
+                    {% endif %}
+                </div>
+                {% if day.topics %}
+                <div class="day-topics">
+                    {% for topic in day.topics %}
+                    <div class="topic">
+                        <span class="topic-bullet">›</span>
+                        {{ topic }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+        </div>
+        {% endfor %}
+
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.course-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.course-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.course-section').forEach(s => s.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('course-' + tab.dataset.course).classList.add('active');
+    });
+});
+</script>
+{% endblock %}

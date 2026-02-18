@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Syllabus{% endblock %}</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface-hover: #222633;
+            --border: #2a2e3d;
+            --text: #e4e6ed;
+            --text-muted: #8b8fa3;
+            --primary: {% block primary_color %}#3776AB{% endblock %};
+            --accent: {% block accent_color %}#FFD43B{% endblock %};
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        nav {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            height: 64px;
+        }
+
+        .nav-logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--text);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+            background: var(--surface-hover);
+        }
+
+        .nav-links a.active {
+            color: var(--accent);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem 3rem;
+            background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            max-width: 640px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .hero-meta {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            margin-top: 2rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2rem 2rem 5rem;
+        }
+
+        /* Course tabs */
+        .course-tabs {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1.5rem 2rem 0;
+            max-width: 960px;
+            margin: 0 auto;
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+
+        .course-tab {
+            padding: 0.6rem 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .course-tab:hover {
+            border-color: var(--text-muted);
+            color: var(--text);
+        }
+
+        .course-tab.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .course-section {
+            display: none;
+        }
+
+        .course-section.active {
+            display: block;
+        }
+
+        /* Course header */
+        .course-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+        }
+
+        .course-header-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .course-header-info {
+            flex: 1;
+        }
+
+        .course-header-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .course-header-meta {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 0.2rem;
+        }
+
+        /* Week block */
+        .week {
+            margin-bottom: 2rem;
+        }
+
+        .week-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+            padding-left: 0.25rem;
+        }
+
+        /* Day card */
+        .day {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .day:hover {
+            border-color: var(--primary);
+        }
+
+        .day-header {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .day-num {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #000;
+            flex-shrink: 0;
+        }
+
+        .day-num.exam {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: #fff;
+        }
+
+        .day-title {
+            font-size: 1rem;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .day-count {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: var(--surface-hover);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .day-arrow {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            transition: transform 0.2s;
+        }
+
+        .day.open .day-arrow {
+            transform: rotate(90deg);
+        }
+
+        .day-topics {
+            display: none;
+            padding: 0 1.5rem 1rem;
+            padding-left: 4.25rem;
+        }
+
+        .day.open .day-topics {
+            display: block;
+        }
+
+        .topic {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            padding: 0.45rem 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .topic:not(:last-child) {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .topic-bullet {
+            color: var(--primary);
+            font-weight: 700;
+            flex-shrink: 0;
+            line-height: 1.6;
+        }
+
+        /* Module card (for C++ simple layout) */
+        .module {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .module:hover {
+            border-color: var(--primary);
+        }
+
+        .module-header {
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: default;
+        }
+
+        .module-number {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #000;
+            flex-shrink: 0;
+        }
+
+        .module-info {
+            flex: 1;
+        }
+
+        .module-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .module-week {
+            font-size: 0.82rem;
+            color: var(--primary);
+            font-weight: 500;
+            margin-top: 0.15rem;
+        }
+
+        .module-count {
+            margin-left: auto;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: var(--surface-hover);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .module-topics {
+            padding: 0 2rem 1.5rem;
+            padding-left: 5rem;
+        }
+
+        .module-topics .topic {
+            font-size: 0.95rem;
+            padding: 0.6rem 0;
+        }
+
+        .topic-num {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            min-width: 1.5rem;
+            line-height: 1.7;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 640px) {
+            .hero h1 { font-size: 1.75rem; }
+            .hero { padding: 3rem 1.5rem 2rem; }
+            .stats { gap: 1.5rem; }
+            .module-header { padding: 1.25rem 1.25rem; }
+            .module-topics { padding: 0 1.25rem 1.25rem; padding-left: 4rem; }
+            .nav-inner { padding: 0; gap: 1rem; }
+            .hero-meta { gap: 0.75rem; }
+            .course-tabs { padding: 1rem 1rem 0; gap: 0.35rem; }
+            .course-tab { padding: 0.5rem 0.9rem; font-size: 0.82rem; }
+            .day-header { padding: 0.85rem 1rem; }
+            .day-topics { padding-left: 3.5rem; padding-right: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="{% url 'syllabus:python' %}" class="nav-logo">Syllabuses</a>
+            <div class="nav-links">
+                <a href="{% url 'syllabus:python' %}" class="{% if syllabus.title == 'Python' %}active{% endif %}">Python</a>
+                <a href="{% url 'syllabus:cpp' %}" class="{% if syllabus.title == 'C++' %}active{% endif %}">C++</a>
+            </div>
+        </div>
+    </nav>
+
+    {% block content %}{% endblock %}
+
+    <footer class="footer">
+        Course Syllabuses &mdash; 2026
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
